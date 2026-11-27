@@ -4,16 +4,20 @@ from grazioso.errors import InvalidInputError
 
 RESET = "Reset"
 
+# The City of Austin data abbreviates some breed names. Both spellings are matched exactly.
+_CHESAPEAKE = ("Chesapeake Bay Retriever", "Chesa Bay Retr")
+_DOBERMAN = ("Doberman Pinscher", "Doberman Pinsch")
+
 # Name: (breeds, sex, youngest age in weeks, oldest age in weeks)
 _PROFILES: dict[str, tuple[tuple[str, ...], str, int, int]] = {
     "Water Rescue": (
-        ("Labrador Retriever Mix", "Chesapeake Bay Retriever", "Newfoundland"),
+        ("Labrador Retriever Mix", *_CHESAPEAKE, "Newfoundland"),
         "Intact Female", 26, 156),
     "Mountain or Wilderness Rescue": (
         ("German Shepherd", "Alaskan Malamute", "Old English Sheepdog", "Siberian Husky", "Rottweiler"),
         "Intact Male", 26, 156),
     "Disaster or Individual Tracking": (
-        ("Doberman Pinscher", "German Shepherd", "Golden Retriever", "Bloodhound", "Rottweiler"),
+        (*_DOBERMAN, "German Shepherd", "Golden Retriever", "Bloodhound", "Rottweiler"),
         "Intact Male", 20, 300),
 }
 NAMES: tuple[str, ...] = tuple(_PROFILES)

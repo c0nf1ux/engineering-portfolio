@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 
 import dash
 import pytest
@@ -9,6 +10,8 @@ from tests.paths import DATA
 
 PROJECT = DATA.parent.parent
 NOTEBOOK = PROJECT / "dashboard" / "ProjectTwoDashboard.ipynb"
+# password = "..." or PASS = '...', including the escaped quote a notebook file stores.
+PASSWORD_LITERAL = re.compile(r"""\bpass(word)?\s*=\s*\\?["']""", re.IGNORECASE)
 
 
 def test_page_size_matches_the_original_table():
@@ -144,5 +147,7 @@ def test_callbacks_show_a_message_instead_of_crashing(notebook):
 
 def test_notebook_holds_no_credentials_or_old_paths():
     text = NOTEBOOK.read_text(encoding="utf-8")
-    for forbidden in ("MySecurePassword123", "aacuser", "/home/codio"):
+    # A password written into the code, such as password = "..." or PASS = '...'.
+    assert not PASSWORD_LITERAL.search(text)
+    for forbidden in ("aacuser", "/home/codio"):
         assert forbidden not in text

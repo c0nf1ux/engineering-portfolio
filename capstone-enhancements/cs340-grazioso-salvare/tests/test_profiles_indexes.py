@@ -5,7 +5,9 @@ import pytest
 from grazioso.benchmark import measure, run_benchmark
 from grazioso.errors import InvalidInputError
 from grazioso.indexes import create_indexes
+from grazioso.loader import load_collection
 from grazioso.rescue_profiles import NAMES, rescue_query
+from tests.paths import SPELLING
 
 
 def index_names(shelter, collection="animals"):
@@ -89,3 +91,19 @@ def test_index_changes_are_audited(loaded, caplog):
     create_indexes(loaded)
     operations = [json.loads(r.message)["operation"] for r in caplog.records]
     assert operations.count("create_index") == 3
+
+
+@pytest.mark.parametrize("name, full_name, city_name", [
+    ("Water Rescue", "Chesapeake Bay Retriever", "Chesa Bay Retr"),
+    ("Disaster or Individual Tracking", "Doberman Pinscher", "Doberman Pinsch"),
+])
+def test_filters_accept_both_spellings_of_abbreviated_breeds(name, full_name, city_name):
+    # The city abbreviates these two breed names, so the full names alone never match its data.
+    breeds = rescue_query(name)["breed"]["$in"]
+    assert full_name in breeds and city_name in breeds
+
+
+def test_abbreviated_breed_is_found_in_a_real_record(shelter):
+    load_collection(shelter, SPELLING, "outcomes")
+    rows = shelter.read(rescue_query("Disaster or Individual Tracking"))
+    assert [row["breed"] for row in rows] == ["Doberman Pinsch"]
