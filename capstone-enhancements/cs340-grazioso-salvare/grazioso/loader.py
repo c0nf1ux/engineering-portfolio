@@ -2,10 +2,15 @@
 
 import csv
 from collections.abc import Callable, Iterator
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime, time
+from itertools import batched
 from pathlib import Path
 
+from pymongo.errors import PyMongoError
+
+from grazioso.animal_shelter import AnimalShelter
 from grazioso.errors import InvalidInputError
 
 OUTCOME_COLUMNS = (
@@ -17,6 +22,8 @@ INTAKE_COLUMNS = (
     "Animal Type", "Sex upon Intake", "Age upon Intake", "Breed", "Color",
 )
 SECONDS_PER_WEEK = 7 * 24 * 60 * 60
+# Which collection each kind of file fills. The dashboard has always read "animals".
+TARGETS = {"outcomes": "animals", "intakes": "intakes"}
 
 
 @dataclass
@@ -96,6 +103,8 @@ def read_documents(path: Path, kind: str, report: LoadReport) -> Iterator[dict]:
     if kind not in KINDS:
         raise InvalidInputError(f"Unknown kind of file {kind!r}; expected {' or '.join(KINDS)}")
     columns, convert = KINDS[kind]
+    if not path.is_file():
+        raise InvalidInputError(f"{path.name} was not found")
     seen: set[tuple] = set()
     with open(path, newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
@@ -118,3 +127,34 @@ def read_documents(path: Path, kind: str, report: LoadReport) -> Iterator[dict]:
                     document["date_of_birth"] is not None and document["age_upon_outcome_in_weeks"] is None)
             report.rows_loaded += 1
             yield document
+
+
+def load_collection(shelter: AnimalShelter, path: Path, kind: str, replace: bool = False,
+                    batch_size: int = 5000) -> LoadReport:
+    """Fill a collection from a file, changing nothing unless the whole file loads.
+
+    Rows go into a staging collection first. Only after every row is stored does it
+    take the place of the target, so a bad file cannot leave the data half replaced.
+    """
+    report = LoadReport()
+    target = TARGETS.get(kind)
+    with shelter.operation("load", collection=target or kind) as record:
+        if target is None:
+            raise InvalidInputError(f"Unknown kind of file {kind!r}; expected {' or '.join(TARGETS)}")
+        if not replace and shelter.database[target].count_documents({}, limit=1):
+            raise InvalidInputError(f"{target} already has records; pass replace=True to overwrite them")
+        staging = shelter.database[f"{target}_loading"]
+        staging.drop()
+        try:
+            for batch in batched(read_documents(path, kind, report), batch_size):
+                staging.insert_many(batch, ordered=False)
+            if not report.rows_loaded:
+                raise InvalidInputError(f"{path.name} has no rows")
+            staging.rename(target, dropTarget=True)
+        except BaseException:
+            # Clean up without hiding the error that stopped the load.
+            with suppress(PyMongoError):
+                staging.drop()
+            raise
+        record.affected = report.rows_loaded
+    return report
