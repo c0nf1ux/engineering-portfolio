@@ -1,0 +1,6 @@
+pymongo==4.20.2
+dash==4.5.1
+dash-leaflet==1.0.15
+plotly==6.1.2
+pandas==3.0.2
+pytest==8.4.0
