@@ -151,7 +151,7 @@ organization.
 
 ### Pairing intakes with outcomes
 
-13,507 animals have more than one outcome, so matching on animal ID alone would
+13,486 animals have more than one outcome, so matching on animal ID alone would
 pair every intake with every outcome. The pipeline combines both collections,
 orders each animal's events by time, and pairs an outcome with the event just
 before it only when that event is an intake. A date-only outcome sorts at the
