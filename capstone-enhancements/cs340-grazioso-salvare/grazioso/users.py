@@ -12,9 +12,17 @@ def create_admin(client: MongoClient, admin: Settings) -> None:
         roles=[{"role": "userAdminAnyDatabase", "db": "admin"}])
 
 
-def create_users(admin_client: MongoClient, app: Settings, reader: Settings) -> None:
-    """Create a read and write user for loading and CRUD, and a read-only user for the dashboard."""
+def create_users(admin_client: MongoClient, app: Settings, reader: Settings) -> list[str]:
+    """Create a read and write user for loading and CRUD, and a read-only user for the dashboard.
+
+    Existing users are left unchanged, and their names are returned.
+    """
+    existing = []
     for user, role in ((app, "readWrite"), (reader, "read")):
-        admin_client[user.database].command(
-            "createUser", user.username, pwd=user.password,
-            roles=[{"role": role, "db": user.database}])
+        database = admin_client[user.database]
+        if database.command("usersInfo", user.username)["users"]:
+            existing.append(user.username)
+            continue
+        database.command("createUser", user.username, pwd=user.password,
+                         roles=[{"role": role, "db": user.database}])
+    return existing
