@@ -34,7 +34,7 @@ Run on 2026-11-27.
 
 ## Time from intake to outcome
 
-Paired visits: 172547. Outcomes with no intake: 1202. Intakes with no outcome: 1229. Pipeline time: 16.5 seconds.
+Paired visits: 172547. Outcomes with no intake: 1202. Intakes with no outcome: 1229. Pipeline time: 14.6 seconds.
 
 Plain Python pairing matches the pipeline: yes
 

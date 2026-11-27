@@ -68,3 +68,31 @@ def test_changes_accepts_plain_fields():
 def test_changes_rejects(bad):
     with pytest.raises(InvalidInputError):
         check_changes(bad)
+
+
+# Values that would break sorting, age filters or the stay-length pipeline if stored.
+BAD_VALUES = [
+    {"datetime": "2017-12-07"},
+    {"date_of_birth": "2007-07-09"},
+    {"time_is_date_only": "no"},
+    {"age_upon_outcome_in_weeks": "108"},
+    {"age_upon_outcome_in_weeks": -1},
+    {"age_upon_outcome_in_weeks": True},
+]
+
+
+@pytest.mark.parametrize("bad", BAD_VALUES)
+def test_new_document_rejects_wrong_types(bad):
+    with pytest.raises(InvalidInputError, match=next(iter(bad))):
+        check_new_document({**DOC, **bad})
+
+
+@pytest.mark.parametrize("bad", BAD_VALUES + [{"breed": ""}, {"animal_id": 5}, {"animal_type": None}])
+def test_changes_are_held_to_the_same_rules_as_new_records(bad):
+    with pytest.raises(InvalidInputError, match=next(iter(bad))):
+        check_changes(bad)
+
+
+def test_typed_fields_may_be_empty():
+    empty = {"datetime": None, "date_of_birth": None, "age_upon_outcome_in_weeks": None}
+    assert check_changes(empty) == empty

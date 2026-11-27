@@ -95,3 +95,12 @@ def test_pipeline_matches_reference(loaded):
 def test_stay_lengths_on_empty_database(shelter):
     assert stay_length_distribution(shelter) == {
         "buckets": [], "paired": 0, "unpaired_outcomes": 0, "unpaired_intakes": 0}
+
+
+def test_records_without_a_visit_time_are_never_paired(loaded):
+    # A record added by hand may have no time. It must not count as a zero-day stay.
+    record = {"animal_id": "A649802", "animal_type": "Dog", "breed": "Rottweiler"}
+    loaded.database.intakes.delete_many({"animal_id": "A649802"})
+    loaded.database.intakes.insert_one(dict(record))
+    result = stay_length_distribution(loaded)
+    assert (result["paired"], result["unpaired_outcomes"], result["unpaired_intakes"]) == (9, 5, 2)

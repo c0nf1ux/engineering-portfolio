@@ -98,6 +98,22 @@ KINDS: dict[str, tuple[tuple[str, ...], Callable[[dict], dict]]] = {
 }
 
 
+def _rows(path: Path, kind: str, columns: tuple[str, ...]) -> Iterator[tuple[int, dict]]:
+    """Yield each row with its line number, rejecting files that are not well-formed."""
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as handle:
+            reader = csv.DictReader(handle)
+            if tuple(reader.fieldnames or ()) != columns:
+                raise InvalidInputError(f"{path.name} does not have the expected {kind} columns")
+            for row in reader:
+                # A long row puts extra values under None; a short row leaves values as None.
+                if None in row or None in row.values():
+                    raise InvalidInputError(f"{path.name} line {reader.line_num}: wrong number of fields")
+                yield reader.line_num, row
+    except (UnicodeDecodeError, csv.Error) as error:
+        raise InvalidInputError(f"{path.name} could not be read as a UTF-8 CSV file: {error}") from error
+
+
 def read_documents(path: Path, kind: str, report: LoadReport) -> Iterator[dict]:
     """Yield one document per distinct row, counting what was dropped or flagged in report."""
     if kind not in KINDS:
@@ -106,27 +122,23 @@ def read_documents(path: Path, kind: str, report: LoadReport) -> Iterator[dict]:
     if not path.is_file():
         raise InvalidInputError(f"{path.name} was not found")
     seen: set[tuple] = set()
-    with open(path, newline="", encoding="utf-8-sig") as handle:
-        reader = csv.DictReader(handle)
-        if tuple(reader.fieldnames or ()) != columns:
-            raise InvalidInputError(f"{path.name} does not have the expected {kind} columns")
-        for row in reader:
-            report.rows_read += 1
-            identity = tuple(row.values())
-            if identity in seen:
-                report.duplicates_dropped += 1
-                continue
-            seen.add(identity)
-            try:
-                document = convert({key: (value or None) for key, value in row.items()})
-            except (ValueError, TypeError) as error:
-                raise InvalidInputError(f"{path.name} line {reader.line_num}: {error}") from error
-            if kind == "outcomes":
-                report.date_only += document["time_is_date_only"]
-                report.born_after_outcome += (
-                    document["date_of_birth"] is not None and document["age_upon_outcome_in_weeks"] is None)
-            report.rows_loaded += 1
-            yield document
+    for line, row in _rows(path, kind, columns):
+        report.rows_read += 1
+        identity = tuple(row.values())
+        if identity in seen:
+            report.duplicates_dropped += 1
+            continue
+        seen.add(identity)
+        try:
+            document = convert({key: (value or None) for key, value in row.items()})
+        except (ValueError, TypeError) as error:
+            raise InvalidInputError(f"{path.name} line {line}: {error}") from error
+        if kind == "outcomes":
+            report.date_only += document["time_is_date_only"]
+            report.born_after_outcome += (
+                document["date_of_birth"] is not None and document["age_upon_outcome_in_weeks"] is None)
+        report.rows_loaded += 1
+        yield document
 
 
 def load_collection(shelter: AnimalShelter, path: Path, kind: str, replace: bool = False,

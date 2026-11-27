@@ -60,3 +60,19 @@ def test_wrong_header_rejected():
 def test_unknown_kind_rejected():
     with pytest.raises(InvalidInputError, match="adoptions"):
         list(read_documents(OUTCOMES, "adoptions", LoadReport()))
+
+
+@pytest.mark.parametrize("damage", [lambda line: line + ",extra", lambda line: line.rsplit(",", 1)[0]])
+def test_row_with_wrong_number_of_fields_names_line(tmp_path, damage):
+    lines = OUTCOMES.read_text(encoding="utf-8").splitlines()
+    bad = tmp_path / "bad.csv"
+    bad.write_text("\n".join([lines[0], damage(lines[1])]), encoding="utf-8")
+    with pytest.raises(InvalidInputError, match="line 2"):
+        list(read_documents(bad, "outcomes", LoadReport()))
+
+
+def test_file_that_is_not_text_is_rejected(tmp_path):
+    bad = tmp_path / "bad.csv"
+    bad.write_bytes(OUTCOMES.read_bytes().splitlines()[0] + b"\n\xff\xfe\x00")
+    with pytest.raises(InvalidInputError, match="bad.csv"):
+        list(read_documents(bad, "outcomes", LoadReport()))

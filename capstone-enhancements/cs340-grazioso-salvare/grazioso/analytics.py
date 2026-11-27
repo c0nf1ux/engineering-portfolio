@@ -79,6 +79,8 @@ def _stay_pipeline() -> list[dict]:
             # A date-only outcome sorts at the end of its day, after any intake that day.
             "sort_at": {"$cond": ["$time_is_date_only", end_of_day, "$datetime"]}}},
         {"$unionWith": {"coll": "intakes", "pipeline": [
+            # An intake with no time cannot be placed before or after anything.
+            {"$match": {"datetime": {"$type": "date"}}},
             {"$project": {"animal_id": 1, "at": "$datetime", "sort_at": "$datetime",
                           "order": {"$literal": 0}}}]}},
         # One sorted pass per animal, instead of searching the intakes once for every outcome.

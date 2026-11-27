@@ -10,13 +10,13 @@ files are untouched. This directory is the enhanced version.
 
 | Area | Original | Enhanced |
 |---|---|---|
-| Create, Read, Update, Delete | All four existed. `delete({})` removed every record and `update({}, data)` changed every record. `create` wrote to a fixed collection. Failures printed a message and returned an empty result | Inputs are validated, empty update and delete filters are refused, server-side script operators are rejected, and failures raise named errors |
+| Create, Read, Update, Delete | All four existed. `delete({})` removed every record and `update({}, data)` changed every record. `create` wrote to a fixed collection. Failures printed a message and returned an empty result | New records and updates follow the same field rules, empty update and delete filters are refused, server-side script operators are rejected, and failures raise named errors |
 | Credentials | Username and password typed into the notebook and formatted into a connection string | Settings come only from environment variables. The dashboard uses a read-only user; loading and editing use a separate user limited to one database. The server requires login |
 | Rescue age ranges | Mountain or Wilderness used 20 to 300 weeks and Disaster or Tracking used 26 to 156 | Corrected to 26 to 156 and 20 to 300 |
 | Breed names | Filters listed "Doberman Pinscher" and "Chesapeake Bay Retriever". The city data writes "Doberman Pinsch" and "Chesa Bay Retr", so neither could match this data | Both spellings are matched exactly |
 | Indexes | None | Compound index for the rescue filters and an index for one animal's history, both measured |
 | Analytics | One pie chart built from rows already loaded | Aggregation pipelines for outcome rates by breed and by rescue type, and time from intake to outcome |
-| Audit trail | None | One log line per operation: time, user, operation, collection, field names, count, duration, status. No values and no passwords |
+| Audit trail | None | One log line per data or index operation (creating database users is not logged): time, user, operation, collection, field names, count, duration, status. No values and no passwords |
 | Loading data | Done outside the project | A loader that handles the source file's quirks and changes nothing unless the whole file loads |
 | Dashboard | Loaded every record into the browser. Custom paging, sorting and filtering were declared but not implemented | Paging and sorting run in the database. The chart counts every match with an aggregation. The text filter row is off |
 | Tests | Manual notebooks | pytest suite against a real MongoDB server, using real shelter rows |
@@ -103,7 +103,7 @@ Set `MONGOD_PATH` to the full path of the `mongod` program, then:
 python -m pytest
 ```
 
-149 tests start a temporary server with login enabled and remove it afterward.
+169 tests start a temporary server with login enabled and remove it afterward.
 The sample rows in `tests/data` are copied unchanged from the Austin files and
 include a repeat visitor, both timestamp forms, a date-only outcome, a birth
 date after the outcome, duplicates, and an abbreviated breed name. The Dash warning that its built-in table
@@ -115,7 +115,7 @@ project to confirm the tests notice.
 | Broken on purpose | Tests that failed |
 |---|---|
 | Empty-filter guard removed | 4 |
-| Date-only sort adjustment removed | 4 |
+| Date-only sort adjustment removed | 5 |
 | Mountain and Disaster age ranges swapped back | 7 |
 
 ## Measured results
@@ -156,7 +156,7 @@ pair every intake with every outcome. The pipeline combines both collections,
 orders each animal's events by time, and pairs an outcome with the event just
 before it only when that event is an intake. A date-only outcome sorts at the
 end of its day. It paired 172,547 visits, left 1,202 outcomes and 1,229 intakes
-unpaired, took 16.5 seconds, and matched a separate plain Python version exactly.
+unpaired, took 14.6 seconds, and matched a separate plain Python version exactly.
 
 ## Limitations
 
