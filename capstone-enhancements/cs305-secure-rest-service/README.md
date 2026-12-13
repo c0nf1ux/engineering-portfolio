@@ -92,6 +92,6 @@ every one of these findings would mean a broader dependency-upgrade pass
 (potentially a Spring Boot minor-version migration, since several of these
 are fixed only in later minor lines) that neither the Module 1 plan nor the
 Module 2 code review committed to for this milestone, so it's tracked as a
-follow-up rather than added scope tonight: run `mvn verify` before any real
+follow-up rather than added scope for this milestone: run `mvn verify` before any real
 deployment of this service, and address what it finds, not just once but as
 an ongoing part of maintaining it.
