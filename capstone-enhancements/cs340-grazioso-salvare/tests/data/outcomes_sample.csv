@@ -1,0 +1,16 @@
+Animal ID,Date of Birth,Name,DateTime,MonthYear,Outcome Type,Outcome Subtype,Animal Type,Sex upon Outcome,Age upon Outcome,Breed,Color
+A006100,2007-07-09,Scamp,2017-12-07T00:00:00-05:00,12-2017,Return to Owner,,Dog,Neutered Male,10 years,Spinone Italiano Mix,Yellow/White
+A662991,2011-09-11,*Shimmer,2013-10-07T13:14:00,10-2013,Transfer,Partner,Dog,Intact Female,2 years,Labrador Retriever Mix,Brown
+A664776,2012-10-08,,2013-10-14T23:58:00,10-2013,Transfer,Partner,Dog,Intact Female,1 year,Labrador Retriever Mix,Brown/White
+A660948,2013-07-08,*Roy,2013-11-03T18:16:00,11-2013,Adoption,,Cat,Neutered Male,3 months,Domestic Shorthair Mix,Brown Tabby/White
+A660948,2013-07-08,*Roy,2013-11-03T18:16:00,11-2013,Adoption,,Cat,Neutered Male,3 months,Domestic Shorthair Mix,Brown Tabby/White
+A660928,2014-04-03,Sadie,2013-12-01T13:19:00,12-2013,Transfer,Partner,Dog,Spayed Female,0 years,Labrador Retriever Mix,Black/White
+A006100,2007-07-09,Scamp,2014-03-08T17:10:00,03-2014,Return to Owner,,Dog,Neutered Male,6 years,Spinone Italiano Mix,Yellow/White
+A660928,2014-04-03,Sadie,2014-12-08T17:28:00,12-2014,Return to Owner,,Dog,Spayed Female,8 months,Labrador Retriever Mix,Black/White
+A006100,2007-07-09,Scamp,2014-12-20T16:35:00,12-2014,Return to Owner,,Dog,Neutered Male,7 years,Spinone Italiano Mix,Yellow/White
+A646776,2012-05-29,Hercules,2015-01-23T12:16:00,01-2015,Return to Owner,,Dog,Intact Male,2 years,German Shepherd,Black/Tan
+A646776,2012-05-29,Hercules,2015-07-30T15:19:00,07-2015,Return to Owner,,Dog,Intact Male,3 years,German Shepherd,Black/Tan
+A649802,2012-12-20,Fat Boy,2015-10-12T18:59:00,10-2015,Return to Owner,,Dog,Intact Male,2 years,Rottweiler,Black/Tan
+A646776,2012-05-29,Hercules,2015-11-20T15:21:00,11-2015,Return to Owner,,Dog,Neutered Male,3 years,German Shepherd,Black/Tan
+A561806,2008-11-30,Dasia,2017-06-05T15:31:00,06-2017,Return to Owner,,Dog,Spayed Female,8 years,Pit Bull Mix,Brown Brindle/White
+A561806,2008-11-30,Dasia,2017-06-05T18:09:00,06-2017,Return to Owner,,Dog,Spayed Female,8 years,Pit Bull Mix,Brown Brindle/White
